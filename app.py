@@ -317,26 +317,44 @@ def parse_torque(value):
     return torque_val, rpm
 
 
+def _needs_parse(series: pd.Series) -> bool:
+    if pd.api.types.is_numeric_dtype(series):
+        return False
+    return True
+
+
 def prepare_raw(df: pd.DataFrame, medians: dict) -> pd.DataFrame:
     out = df.copy()
-    if out["mileage"].dtype == object:
+
+    # На Cloud pandas может дать string-dtype, не object — парсим всегда, если не число
+    if _needs_parse(out["mileage"]):
         out["mileage"] = parse_number(out["mileage"])
-    if out["engine"].dtype == object:
+    if _needs_parse(out["engine"]):
         out["engine"] = parse_number(out["engine"])
-    if out["max_power"].dtype == object:
+    if _needs_parse(out["max_power"]):
         out["max_power"] = parse_number(out["max_power"])
-    if "max_torque_rpm" not in out.columns:
-        if out["torque"].dtype == object:
+
+    if "max_torque_rpm" not in out.columns or _needs_parse(out["torque"]):
+        if _needs_parse(out["torque"]):
             parsed = out["torque"].apply(parse_torque)
             out["torque"] = parsed.apply(lambda x: x[0])
             out["max_torque_rpm"] = parsed.apply(lambda x: x[1])
-        else:
+        elif "max_torque_rpm" not in out.columns:
             out["max_torque_rpm"] = np.nan
+
+    out["mileage"] = pd.to_numeric(out["mileage"], errors="coerce")
+    out["engine"] = pd.to_numeric(out["engine"], errors="coerce")
+    out["max_power"] = pd.to_numeric(out["max_power"], errors="coerce")
+    out["torque"] = pd.to_numeric(out["torque"], errors="coerce")
+    out["max_torque_rpm"] = pd.to_numeric(out["max_torque_rpm"], errors="coerce")
+    out["seats"] = pd.to_numeric(out["seats"], errors="coerce")
+
     for col, val in medians.items():
         if col in out.columns:
-            out[col] = out[col].fillna(val)
-    out["engine"] = out["engine"].astype(float).astype(int)
-    out["seats"] = out["seats"].astype(float).astype(int)
+            out[col] = pd.to_numeric(out[col], errors="coerce").fillna(float(val))
+
+    out["engine"] = out["engine"].astype(float).round().astype(int)
+    out["seats"] = out["seats"].astype(float).round().astype(int)
     return out
 
 
