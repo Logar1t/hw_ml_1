@@ -9,3 +9,5 @@ model.pickle                                # сохранённая модел�
 requirements.txt                            # зависимости
 CONCLUSIONS.md                              # выводы по ДЗ
 ```
+
+https://ai-hw1-ml.streamlit.app/            # ссылка на приложение в Streamlit Community Cloud
