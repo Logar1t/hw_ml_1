@@ -1,0 +1,9 @@
+numpy<2.4
+pandas
+scikit-learn
+matplotlib
+seaborn
+ydata-profiling
+phik
+streamlit
+joblib
