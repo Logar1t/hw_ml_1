@@ -1,9 +1,6 @@
-numpy<2.4
+streamlit
 pandas
+numpy
 scikit-learn
 matplotlib
-seaborn
-ydata-profiling
-phik
-streamlit
 joblib
